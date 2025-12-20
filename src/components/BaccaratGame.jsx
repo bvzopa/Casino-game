@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Card from './Card';
 import ChipSelector from './ChipSelector';
 import BettingArea from './BettingArea';
@@ -19,7 +19,7 @@ const INITIAL_BALANCE = 1000;
 const BaccaratGame = () => {
   // Game state
   const [balance, setBalance] = useState(INITIAL_BALANCE);
-  const [deck, setDeck] = useState([]);
+  const [deck, setDeck] = useState(() => shuffleDeck(createDeck()));
   const [playerHand, setPlayerHand] = useState([]);
   const [bankerHand, setBankerHand] = useState([]);
   const [selectedChip, setSelectedChip] = useState(null);
@@ -35,16 +35,6 @@ const BaccaratGame = () => {
     currentStreak: 0,
   });
   const [lastWinAmount, setLastWinAmount] = useState(0);
-
-  // Initialize deck on mount
-  useEffect(() => {
-    resetDeck();
-  }, []);
-
-  const resetDeck = () => {
-    const newDeck = shuffleDeck(createDeck());
-    setDeck(newDeck);
-  };
 
   const handlePlaceBet = (betType) => {
     if (!selectedChip || gamePhase !== 'betting') return;

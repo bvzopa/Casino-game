@@ -1,17 +1,17 @@
 import React from 'react';
 
+const StatItem = ({ label, value, color = 'text-white' }) => (
+  <div className="flex justify-between items-center py-2 border-b border-gray-700">
+    <span className="text-gray-300 text-sm">{label}</span>
+    <span className={`font-bold ${color}`}>{value}</span>
+  </div>
+);
+
 const Statistics = ({ stats }) => {
   const totalGames = stats.playerWins + stats.bankerWins + stats.ties;
   const playerPercentage = totalGames > 0 ? ((stats.playerWins / totalGames) * 100).toFixed(1) : 0;
   const bankerPercentage = totalGames > 0 ? ((stats.bankerWins / totalGames) * 100).toFixed(1) : 0;
   const tiePercentage = totalGames > 0 ? ((stats.ties / totalGames) * 100).toFixed(1) : 0;
-
-  const StatItem = ({ label, value, color = 'text-white' }) => (
-    <div className="flex justify-between items-center py-2 border-b border-gray-700">
-      <span className="text-gray-300 text-sm">{label}</span>
-      <span className={`font-bold ${color}`}>{value}</span>
-    </div>
-  );
 
   return (
     <div className="bg-gray-800 rounded-lg p-4 shadow-lg">
