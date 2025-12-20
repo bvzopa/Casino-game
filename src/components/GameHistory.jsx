@@ -30,10 +30,6 @@ const GameHistory = ({ history }) => {
     }
   };
 
-  const getResultLabel = (result) => {
-    return result.charAt(0).toUpperCase();
-  };
-
   return (
     <div className="bg-gradient-to-br from-gray-800 via-gray-900 to-gray-800 rounded-xl p-5 shadow-2xl border-2 border-gray-700/50">
       {/* Header with decorative element */}
