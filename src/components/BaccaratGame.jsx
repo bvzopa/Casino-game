@@ -54,10 +54,35 @@ const BaccaratGame = () => {
     setBets({ player: 0, banker: 0, tie: 0 });
   };
 
+  const handleHalfBet = () => {
+    const totalBets = bets.player + bets.banker + bets.tie;
+    const halfBets = {
+      player: Math.round(bets.player / 2),
+      banker: Math.round(bets.banker / 2),
+      tie: Math.round(bets.tie / 2),
+    };
+    const halfTotal = halfBets.player + halfBets.banker + halfBets.tie;
+    const returned = totalBets - halfTotal;
+    
+    setBalance((prev) => prev + returned);
+    setBets(halfBets);
+  };
+
+  const handleDoubleBet = () => {
+    const totalBets = bets.player + bets.banker + bets.tie;
+    if (balance < totalBets) return;
+
+    setBets((prev) => ({
+      player: prev.player * 2,
+      banker: prev.banker * 2,
+      tie: prev.tie * 2,
+    }));
+    setBalance((prev) => prev - totalBets);
+  };
+
   const handleDeal = () => {
     const totalBets = bets.player + bets.banker + bets.tie;
     if (totalBets === 0) {
-      alert('Please place a bet first!');
       return;
     }
 
@@ -103,7 +128,7 @@ const BaccaratGame = () => {
       setBalance((prev) => prev + totalBetsAmount + netWin);
       setLastWinAmount(netWin);
       
-      setTimeout(() => setBalanceAnimating(false), 300);
+      setTimeout(() => setBalanceAnimating(false), 400);
       
       // Update statistics
       updateStats(gameWinner, netWin);
@@ -167,124 +192,151 @@ const BaccaratGame = () => {
   const totalCurrentBets = bets.player + bets.banker + bets.tie;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0d3d2c] via-[#1a5f3f] to-[#0d3d2c] p-4">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-stake-bg-primary via-stake-bg-secondary to-stake-bg-primary">
+      <div className="max-w-[2000px] mx-auto">
         {/* Header */}
-        <div className="text-center mb-8">
-          <h1 
-            className="text-6xl md:text-7xl font-black mb-4 drop-shadow-2xl tracking-wider"
-            style={{
-              fontFamily: "'Playfair Display', serif",
-              background: 'linear-gradient(to bottom, #ffd700 0%, #ffb700 50%, #d4af37 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-              textShadow: '0 0 30px rgba(255, 215, 0, 0.5)',
-            }}
-          >
-            ♠ BACCARAT ♦
-          </h1>
-          
-          {/* Balance Display - Casino Chip Style */}
-          <div className="inline-block bg-gradient-to-br from-yellow-500 via-yellow-600 to-yellow-700 rounded-full px-8 py-4 shadow-2xl border-4 border-yellow-400">
-            <div className={`text-sm font-bold text-gray-900 tracking-widest ${balanceAnimating ? 'animate-balance' : ''}`}>
-              BALANCE
-            </div>
-            <div className={`text-4xl font-black text-gray-900 drop-shadow-md ${balanceAnimating ? 'animate-balance' : ''}`}>
-              ${balance.toFixed(2)}
+        <header className="sticky top-0 z-50 glass-dark border-b border-stake-border-subtle px-4 sm:px-6 py-3 sm:py-4">
+          <div className="flex items-center justify-between max-w-7xl mx-auto">
+            {/* Logo */}
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-gradient-gold tracking-wider">
+              ♠ BACCARAT
+            </h1>
+            
+            {/* Balance Display - Modern pill style */}
+            <div className={`glass border-2 border-stake-accent-green/30 rounded-full px-4 sm:px-6 py-2 sm:py-3 shadow-glow-green transition-all duration-300 ${balanceAnimating ? 'animate-balance scale-110' : ''}`}>
+              <div className="text-xs text-stake-text-secondary font-bold tracking-wider uppercase">
+                Balance
+              </div>
+              <div className="text-xl sm:text-2xl md:text-3xl font-black text-stake-accent-green drop-shadow-lg font-mono">
+                ${balance.toFixed(2)}
+              </div>
             </div>
           </div>
           
           {totalCurrentBets > 0 && (
-            <div className="text-xl text-yellow-300 mt-3 font-semibold">
+            <div className="text-center mt-2 text-sm sm:text-base text-stake-accent-gold font-semibold animate-fade-in">
               Current Bets: ${totalCurrentBets.toFixed(2)}
             </div>
           )}
-        </div>
+        </header>
 
         {/* Main Game Area */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 p-4 sm:p-6">
           {/* Left Sidebar - Statistics */}
-          <div className="lg:col-span-1">
+          <aside className="lg:col-span-3 order-2 lg:order-1">
             <Statistics stats={stats} />
-          </div>
+          </aside>
 
           {/* Center - Game Table */}
-          <div className="lg:col-span-2 space-y-6">
+          <main className="lg:col-span-6 space-y-4 sm:space-y-6 order-1 lg:order-2">
             {/* Banker Hand */}
-            <div 
-              className={`bg-gradient-to-br from-gray-800/80 via-gray-900/80 to-gray-800/80 rounded-2xl p-6 border-2 border-gray-700/50 shadow-2xl felt-texture transition-all duration-500 ${
-                isWinningHand('banker') ? 'animate-winning border-yellow-400' : ''
+            <section 
+              className={`felt-modern rounded-xl sm:rounded-2xl p-4 sm:p-6 border-2 shadow-2xl transition-all duration-500 ${
+                isWinningHand('banker') 
+                  ? 'animate-winning border-stake-accent-gold shadow-glow-gold' 
+                  : 'border-stake-accent-red/30'
               }`}
             >
-              <h2 className="text-red-400 text-3xl font-black mb-4 text-center tracking-wider drop-shadow-lg">
-                🏦 BANKER {bankerHand.length > 0 && `- ${getHandValue(bankerHand)}`}
+              <h2 className="text-stake-accent-red text-2xl sm:text-3xl font-black mb-4 text-center tracking-wider drop-shadow-lg flex items-center justify-center gap-2">
+                <span className="text-xl sm:text-2xl">🏦</span>
+                BANKER
+                {bankerHand.length > 0 && (
+                  <span className="glass px-3 py-1 rounded-full text-lg sm:text-xl border border-stake-accent-red/30">
+                    {getHandValue(bankerHand)}
+                  </span>
+                )}
               </h2>
-              <div className="flex gap-4 justify-center min-h-[120px] items-center">
+              <div className="flex gap-2 sm:gap-4 justify-center min-h-[120px] sm:min-h-[150px] items-center flex-wrap">
                 {bankerHand.map((card, index) => (
                   <Card key={index} card={card} dealIndex={index} />
                 ))}
               </div>
-            </div>
+            </section>
 
             {/* Result Display */}
             {gamePhase === 'result' && (
               <div 
-                className="bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 rounded-2xl p-6 text-center shadow-2xl border-4 border-yellow-300 animate-pulse-slow"
-                style={{
-                  boxShadow: '0 0 40px rgba(255, 215, 0, 0.6), 0 10px 30px rgba(0, 0, 0, 0.5)',
-                }}
+                className="glass border-2 border-stake-accent-gold rounded-xl sm:rounded-2xl p-4 sm:p-6 text-center shadow-glow-gold animate-pulse-slow animate-fade-in"
               >
-                <h2 className="text-3xl font-black text-gray-900 drop-shadow-md">
+                <h2 className="text-2xl sm:text-3xl font-black text-stake-accent-gold drop-shadow-lg">
                   {getResultMessage()}
                 </h2>
               </div>
             )}
 
             {/* Player Hand */}
-            <div 
-              className={`bg-gradient-to-br from-gray-800/80 via-gray-900/80 to-gray-800/80 rounded-2xl p-6 border-2 border-gray-700/50 shadow-2xl felt-texture transition-all duration-500 ${
-                isWinningHand('player') ? 'animate-winning border-yellow-400' : ''
+            <section 
+              className={`felt-modern rounded-xl sm:rounded-2xl p-4 sm:p-6 border-2 shadow-2xl transition-all duration-500 ${
+                isWinningHand('player') 
+                  ? 'animate-winning border-stake-accent-gold shadow-glow-gold' 
+                  : 'border-stake-accent-blue/30'
               }`}
             >
-              <h2 className="text-blue-400 text-3xl font-black mb-4 text-center tracking-wider drop-shadow-lg">
-                👤 PLAYER {playerHand.length > 0 && `- ${getHandValue(playerHand)}`}
+              <h2 className="text-stake-accent-blue text-2xl sm:text-3xl font-black mb-4 text-center tracking-wider drop-shadow-lg flex items-center justify-center gap-2">
+                <span className="text-xl sm:text-2xl">👤</span>
+                PLAYER
+                {playerHand.length > 0 && (
+                  <span className="glass px-3 py-1 rounded-full text-lg sm:text-xl border border-stake-accent-blue/30">
+                    {getHandValue(playerHand)}
+                  </span>
+                )}
               </h2>
-              <div className="flex gap-4 justify-center min-h-[120px] items-center">
+              <div className="flex gap-2 sm:gap-4 justify-center min-h-[120px] sm:min-h-[150px] items-center flex-wrap">
                 {playerHand.map((card, index) => (
                   <Card key={index} card={card} dealIndex={index} />
                 ))}
               </div>
-            </div>
+            </section>
 
             {/* Betting Area */}
-            <BettingArea
-              bets={bets}
-              onPlaceBet={handlePlaceBet}
-              selectedChip={selectedChip}
-              disabled={gamePhase !== 'betting'}
-            />
+            <section>
+              <BettingArea
+                bets={bets}
+                onPlaceBet={handlePlaceBet}
+                selectedChip={selectedChip}
+                disabled={gamePhase !== 'betting'}
+              />
+            </section>
 
             {/* Chip Selector */}
-            <div className="bg-gradient-to-br from-gray-800/80 via-gray-900/80 to-gray-800/80 rounded-2xl p-6 border-2 border-gray-700/50 shadow-2xl">
+            <section className="glass-dark rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-stake-border-glass shadow-xl">
               <ChipSelector
                 selectedChip={selectedChip}
                 onSelectChip={setSelectedChip}
                 balance={balance}
               />
-            </div>
+            </section>
 
             {/* Action Buttons */}
-            <div className="flex gap-4 justify-center flex-wrap">
+            <section className="flex gap-3 sm:gap-4 justify-center flex-wrap">
               {gamePhase === 'betting' && (
                 <>
+                  {/* Quick bet buttons */}
+                  {totalCurrentBets > 0 && (
+                    <>
+                      <button
+                        onClick={handleHalfBet}
+                        className="glass-dark border border-stake-border-glass text-stake-text-primary font-bold py-2 sm:py-3 px-4 sm:px-6 rounded-lg sm:rounded-xl shadow-xl transition-all duration-300 text-sm sm:text-base hover:scale-105 hover:border-stake-accent-purple/50 active:scale-95 hover-scale"
+                      >
+                        ½ HALF
+                      </button>
+                      <button
+                        onClick={handleDoubleBet}
+                        disabled={balance < totalCurrentBets}
+                        className="glass-dark border border-stake-border-glass text-stake-text-primary font-bold py-2 sm:py-3 px-4 sm:px-6 rounded-lg sm:rounded-xl shadow-xl transition-all duration-300 text-sm sm:text-base hover:scale-105 hover:border-stake-accent-purple/50 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed hover-scale"
+                      >
+                        2× DOUBLE
+                      </button>
+                    </>
+                  )}
+                  
                   <button
                     onClick={handleDeal}
                     disabled={totalCurrentBets === 0}
-                    className="bg-gradient-to-br from-yellow-500 via-yellow-600 to-yellow-700 hover:from-yellow-400 hover:via-yellow-500 hover:to-yellow-600 disabled:from-gray-600 disabled:via-gray-700 disabled:to-gray-800 disabled:cursor-not-allowed text-gray-900 disabled:text-gray-400 font-black py-4 px-12 rounded-xl shadow-2xl transition-all duration-300 text-2xl border-4 border-yellow-400 disabled:border-gray-700 hover:scale-105 active:scale-95"
+                    className="bg-gradient-to-r from-stake-accent-green via-stake-accent-green-dark to-stake-accent-green disabled:from-gray-600 disabled:via-gray-700 disabled:to-gray-800 disabled:cursor-not-allowed text-white disabled:text-stake-text-muted font-black py-3 sm:py-4 px-8 sm:px-12 rounded-lg sm:rounded-xl shadow-2xl transition-all duration-300 text-lg sm:text-2xl border-2 border-stake-accent-green/50 disabled:border-gray-700 hover:scale-105 active:scale-95 hover-scale btn-ripple"
                     style={{
                       boxShadow: totalCurrentBets > 0 
-                        ? '0 0 30px rgba(255, 215, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.5)'
+                        ? '0 0 30px rgba(0, 231, 1, 0.5), 0 10px 30px rgba(0, 0, 0, 0.5)'
                         : '0 10px 20px rgba(0, 0, 0, 0.3)',
                     }}
                   >
@@ -293,43 +345,43 @@ const BaccaratGame = () => {
                   <button
                     onClick={handleClearBets}
                     disabled={totalCurrentBets === 0}
-                    className="bg-gradient-to-br from-red-600 via-red-700 to-red-800 hover:from-red-500 hover:via-red-600 hover:to-red-700 disabled:from-gray-600 disabled:via-gray-700 disabled:to-gray-800 disabled:cursor-not-allowed text-white font-black py-4 px-12 rounded-xl shadow-2xl transition-all duration-300 text-2xl border-4 border-red-500 disabled:border-gray-700 hover:scale-105 active:scale-95"
+                    className="bg-gradient-to-r from-stake-accent-red via-red-600 to-stake-accent-red disabled:from-gray-600 disabled:via-gray-700 disabled:to-gray-800 disabled:cursor-not-allowed text-white font-black py-3 sm:py-4 px-6 sm:px-8 rounded-lg sm:rounded-xl shadow-2xl transition-all duration-300 text-lg sm:text-xl border-2 border-stake-accent-red/50 disabled:border-gray-700 hover:scale-105 active:scale-95 hover-scale btn-ripple"
                   >
-                    🚫 CLEAR BETS
+                    🚫 CLEAR
                   </button>
                 </>
               )}
               {gamePhase === 'result' && (
                 <button
                   onClick={handleNewRound}
-                  className="bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 hover:from-blue-500 hover:via-blue-600 hover:to-blue-700 text-white font-black py-4 px-12 rounded-xl shadow-2xl transition-all duration-300 text-2xl border-4 border-blue-500 hover:scale-105 active:scale-95"
+                  className="bg-gradient-to-r from-stake-accent-purple via-purple-600 to-stake-accent-pink text-white font-black py-3 sm:py-4 px-8 sm:px-12 rounded-lg sm:rounded-xl shadow-2xl transition-all duration-300 text-lg sm:text-2xl border-2 border-stake-accent-purple/50 hover:scale-105 active:scale-95 hover-scale btn-ripple"
                   style={{
-                    boxShadow: '0 0 30px rgba(74, 144, 226, 0.4), 0 10px 30px rgba(0, 0, 0, 0.5)',
+                    boxShadow: '0 0 30px rgba(179, 102, 255, 0.4), 0 10px 30px rgba(0, 0, 0, 0.5)',
                   }}
                 >
                   🔄 NEW ROUND
                 </button>
               )}
               {gamePhase === 'dealing' && (
-                <div className="text-white text-2xl font-black animate-pulse flex items-center gap-3">
-                  <span className="inline-block w-3 h-3 bg-yellow-400 rounded-full animate-ping"></span>
+                <div className="text-stake-text-primary text-xl sm:text-2xl font-black animate-pulse flex items-center gap-3">
+                  <span className="inline-block w-2 h-2 sm:w-3 sm:h-3 bg-stake-accent-green rounded-full animate-ping"></span>
                   Dealing cards...
-                  <span className="inline-block w-3 h-3 bg-yellow-400 rounded-full animate-ping"></span>
+                  <span className="inline-block w-2 h-2 sm:w-3 sm:h-3 bg-stake-accent-green rounded-full animate-ping"></span>
                 </div>
               )}
-            </div>
-          </div>
+            </section>
+          </main>
 
           {/* Right Sidebar - History */}
-          <div className="lg:col-span-1">
+          <aside className="lg:col-span-3 order-3">
             <GameHistory history={history} />
-          </div>
+          </aside>
         </div>
 
         {/* Footer */}
-        <div className="text-center text-gray-400 text-sm bg-gray-900/50 rounded-lg p-4 border border-gray-700/50">
+        <footer className="text-center text-stake-text-muted text-xs sm:text-sm glass-dark rounded-lg p-3 sm:p-4 border-t border-stake-border-subtle mx-4 sm:mx-6 mb-4 sm:mb-6">
           <p className="font-semibold">💎 Player pays 1:1 | Banker pays 0.95:1 | Tie pays 8:1 💎</p>
-        </div>
+        </footer>
       </div>
     </div>
   );
