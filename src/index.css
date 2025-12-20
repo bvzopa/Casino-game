@@ -1,5 +1,4 @@
-/* Custom Fonts - Must be imported first */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;700&display=swap');
+/* Custom Fonts - Loaded via HTML link tags for better performance */
 
 @tailwind base;
 @tailwind components;

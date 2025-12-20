@@ -53,7 +53,7 @@ const Statistics = ({ stats }) => {
         />
         <StatItem 
           label="Biggest Win" 
-          value={`$${stats.biggestWin.toFixed(2)}`} 
+          value={`$${(stats.biggestWin || 0).toFixed(2)}`} 
           color={stats.biggestWin > 0 ? 'text-yellow-400' : 'text-white'} 
           icon="💰"
         />
