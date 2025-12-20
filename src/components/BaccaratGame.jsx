@@ -57,9 +57,9 @@ const BaccaratGame = () => {
   const handleHalfBet = () => {
     const totalBets = bets.player + bets.banker + bets.tie;
     const halfBets = {
-      player: Math.floor(bets.player / 2),
-      banker: Math.floor(bets.banker / 2),
-      tie: Math.floor(bets.tie / 2),
+      player: Math.round(bets.player / 2),
+      banker: Math.round(bets.banker / 2),
+      tie: Math.round(bets.tie / 2),
     };
     const halfTotal = halfBets.player + halfBets.banker + halfBets.tie;
     const returned = totalBets - halfTotal;
